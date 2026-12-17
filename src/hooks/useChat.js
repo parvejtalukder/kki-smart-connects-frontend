@@ -86,7 +86,6 @@ const useChat = () => {
           message.receiverId?._id ?? message.receiverId ?? ""
         );
 
-        // const selectedId = getId(selectedUser);
         const selectedId = activeChatIdRef.current;
         const involvesMe = senderId === myId || receiverId === myId;
 

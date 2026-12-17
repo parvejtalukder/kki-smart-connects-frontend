@@ -106,7 +106,6 @@ const LoginPage = () => {
                   </span>
                 </label>
                 <div className="relative">
-                  {/* <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-black" size={18}/> */}
                   <input
                     id="email"
                     type="email"
@@ -129,7 +128,6 @@ const LoginPage = () => {
                 </div>
 
                 <div className="relative">
-                  {/* <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/40" size={18} /> */}
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}

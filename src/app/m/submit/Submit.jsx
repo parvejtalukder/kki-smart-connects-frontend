@@ -11,7 +11,9 @@ import {
   FiUser,
 } from "react-icons/fi";
 import useAuth from "@/hooks/useAuth";
+import apiFetch from "@/utils/apiFetch";
 import { dateOfToday } from "@/utils/timeAgo";
+import toast from "react-hot-toast";
 
 const inputClass =
   "input input-bordered h-12 w-full rounded-xl border-paper-200 bg-white text-ink focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25";
@@ -22,22 +24,34 @@ const lockedInputClass =
 const lockedTextareaClass =
   "textarea textarea-bordered min-h-28 w-full cursor-not-allowed rounded-xl border-paper-200 bg-paper-100 text-ink-500";
 
-const WORK_CATEGORIES = ["Poem", "Article", "Story", "Essay"];
-const POEM_SET_SIZE = 3;
-const SINGLE_WORK_COUNT = 1;
-const MIN_CONTENT_LENGTH = 50;
-const MAX_CONTENT_LENGTH = 10000;
-const MIN_BIOGRAPHY_LENGTH = 50;
+const workCategories = ["Poem", "Article", "Story", "Essay"];
+
+// Every category accepts exactly one piece per application.
+const worksPerApplication = 1;
+const minContentLeng = 50;
+const maxContentLeng = 10000;
+const minBioLeng = 50;
 
 const createWork = () => ({ title: "", theme: "", content: "" });
-const getWorkCount = (category) =>
-  category === "Poem" ? POEM_SET_SIZE : SINGLE_WORK_COUNT;
 
 const getTodayInputValue = () => {
   const today = new Date();
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   return today.toISOString().slice(0, 10);
 };
+
+const getSuccessMessage = (submissionType) =>
+  `Your ${submissionType.toLowerCase()} was submitted successfully and saved as a draft.`;
+
+const buildApplicationPayload = ({ submissionType, works }) => ({
+  type: submissionType,
+  posts: works.map((work, index) => ({
+    order: index + 1,
+    title: work.title.trim(),
+    theme: work.theme.trim(),
+    content: work.content.trim(),
+  })),
+});
 
 const Submit = () => {
   const { user } = useAuth();
@@ -58,9 +72,11 @@ const Submit = () => {
     phone: "",
     address: "",
   });
+
   const [submissionType, setSubmissionType] = useState("");
   const [works, setWorks] = useState([createWork()]);
   const [formStatus, setFormStatus] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const updateDetail = (field) => (event) => {
     const { value } = event.target;
@@ -78,36 +94,78 @@ const Submit = () => {
 
   const handleSubmissionType = (event) => {
     const { value } = event.target;
-    const count = value ? getWorkCount(value) : SINGLE_WORK_COUNT;
 
     setSubmissionType(value);
     setWorks((current) =>
-      Array.from({ length: count }, (_, index) => current[index] || createWork())
+      Array.from(
+        { length: worksPerApplication },
+        (_, index) => current[index] || createWork()
+      )
     );
     setFormStatus(null);
+
+    if (value) {
+      toast.success(`${value} category selected. Add one ${value.toLowerCase()}.`);
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!submissionType) {
-      setFormStatus({
-        tone: "error",
-        message: "Choose what you want to submit: poem, article, story, or essay.",
-      });
+    if (submitting) return;
+
+    const showError = (message) => {
+      setFormStatus({ tone: "error", message });
+      toast.error(message);
+    };
+
+    const fullName = profileName || details.fullName.trim();
+    const email = profileEmail || details.email.trim();
+    const gender = profileGender || details.gender;
+    const biography = profileBio || details.biography.trim();
+
+    if (!fullName) {
+      showError("Add your full name before submitting.");
       return;
     }
 
-    const requiredCount = getWorkCount(submissionType);
+    if (!gender) {
+      showError("Select your gender before submitting.");
+      return;
+    }
 
-    if (works.length !== requiredCount) {
-      setFormStatus({
-        tone: "error",
-        message:
-          submissionType === "Poem"
-            ? `Poems are submitted as a set of ${POEM_SET_SIZE}. Fill all ${POEM_SET_SIZE} poem boxes.`
-            : `One ${submissionType.toLowerCase()} is submitted per application.`,
-      });
+    if (!email) {
+      showError("Add your email address before submitting.");
+      return;
+    }
+
+    if (!details.dateOfBirth) {
+      showError("Add your date of birth before submitting.");
+      return;
+    }
+
+    if (!details.phone.trim()) {
+      showError("Add your phone number before submitting.");
+      return;
+    }
+
+    if (!details.address.trim()) {
+      showError("Add your address before submitting.");
+      return;
+    }
+
+    if (biography.length < minBioLeng) {
+      showError(`Your biography must contain at least ${minBioLeng} characters.`);
+      return;
+    }
+
+    if (!submissionType) {
+      showError("Choose what you want to submit: poem, article, story, or essay.");
+      return;
+    }
+
+    if (works.length !== worksPerApplication) {
+      showError(`One ${submissionType.toLowerCase()} is submitted per application.`);
       return;
     }
 
@@ -118,54 +176,60 @@ const Submit = () => {
       content: work.content.trim(),
     }));
 
-    const incompleteIndex = cleanedWorks.findIndex(
-      (work) => !work.title || !work.theme || work.content.length < MIN_CONTENT_LENGTH
+    const incompleteWork = cleanedWorks.find(
+      (work) => !work.title || !work.theme || work.content.length < minContentLeng
     );
 
-    if (incompleteIndex !== -1) {
-      const target =
-        submissionType === "Poem"
-          ? `poem ${incompleteIndex + 1}`
-          : `the ${submissionType.toLowerCase()}`;
-
-      setFormStatus({
-        tone: "error",
-        message: `Add a title, theme, and at least ${MIN_CONTENT_LENGTH} characters of content for ${target}.`,
-      });
+    if (incompleteWork) {
+      showError(
+        `Add a title, theme, and at least ${minContentLeng} characters of content for your ${submissionType.toLowerCase()}.`
+      );
       return;
     }
 
-    // Frontend-only for now: send this payload to your API when the endpoint is ready.
-    // {
-    //   submissionType,
-    //   applicant: {
-    //     fullName: profileName || details.fullName,
-    //     email: profileEmail || details.email,
-    //     gender: profileGender || details.gender,
-    //     biography: profileBio || details.biography,
-    //     dateOfBirth: details.dateOfBirth,
-    //     phone: details.phone,
-    //     address: details.address,
-    //     photoURL: profilePhoto,
-    //   },
-    //   works: cleanedWorks.map((work) => ({
-    //     ...work,
-    //     authorName: profileName || details.fullName,
-    //   })),
-    // }
-    setFormStatus({
-      tone: "success",
-      message:
-        submissionType === "Poem"
-          ? `Application checked successfully. ${POEM_SET_SIZE} poems are ready for submission.`
-          : `Application checked successfully. Your ${submissionType.toLowerCase()} is ready for submission.`,
+    const payload = buildApplicationPayload({
+      submissionType,
+      works,
     });
+
+    setSubmitting(true);
+    setFormStatus({ tone: "info", message: "Submitting your application..." });
+    const loadingToastId = toast.loading("Submitting your application...");
+
+    try {
+      const response = await apiFetch("/authors/application", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
+      const successMessage =
+        response?.message || getSuccessMessage(submissionType);
+
+      toast.dismiss(loadingToastId);
+      toast.success(successMessage);
+      setFormStatus({ tone: "success", message: successMessage });
+    } catch (error) {
+      const errorMessage =
+        error?.message ||
+        "Could not submit your application. Please try again.";
+
+      toast.dismiss(loadingToastId);
+      toast.error(errorMessage);
+      setFormStatus({ tone: "error", message: errorMessage });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <main className="min-h-screen bg-paper p-3 sm:p-6 lg:p-10">
       <form
         onSubmit={handleSubmit}
+        onInvalid={(event) => {
+          toast.error("Please complete all required fields before submitting.", {
+            id: "submit-validation",
+          });
+        }}
         className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-paper-200 bg-white shadow-xl"
       >
         <header className="border-b border-brand-800/40 bg-brand-900 px-5 py-6 text-white sm:px-8">
@@ -371,7 +435,7 @@ const Submit = () => {
                   onChange={updateDetail("biography")}
                   readOnly={Boolean(profileBio)}
                   required
-                  minLength={MIN_BIOGRAPHY_LENGTH}
+                  minLength={minBioLeng}
                   maxLength={2000}
                   placeholder="Describe your writing journey, experience, publications, and interests (minimum 50 characters)."
                   className={profileBio ? lockedTextareaClass : textareaClass}
@@ -385,9 +449,8 @@ const Submit = () => {
               <FiBookOpen /> Your submission
             </h2>
             <p className="mb-4 text-sm text-ink-500">
-              Choose what you want to submit. Poems are submitted as a set of {POEM_SET_SIZE};
-              articles, stories, and essays are submitted one at a time. The author name is
-              published from your profile.
+              Choose what you want to submit. One poem, one article, one story, or one essay
+              can be sent per application. The author name is published from your profile.
             </p>
 
             <label className="block sm:max-w-sm">
@@ -401,18 +464,16 @@ const Submit = () => {
                 className={`${inputClass} px-4`}
               >
                 <option value="">Select category</option>
-                {WORK_CATEGORIES.map((category) => (
+                {workCategories.map((category) => (
                   <option key={category} value={category}>
                     {category}
                   </option>
                 ))}
               </select>
               <span className="mt-2 block text-xs text-ink-500">
-                {submissionType === "Poem"
-                  ? `${POEM_SET_SIZE} poems are required for a poetry submission.`
-                  : submissionType
-                    ? `One ${submissionType.toLowerCase()} is submitted per application.`
-                    : "Pick a category to open the submission box."}
+                {submissionType
+                  ? `One ${submissionType.toLowerCase()} is submitted per application.`
+                  : "Pick a category to open the submission box."}
               </span>
             </label>
 
@@ -424,9 +485,7 @@ const Submit = () => {
                     className="rounded-2xl border border-paper-200 bg-paper-50 p-4 sm:p-5"
                   >
                     <legend className="px-2 text-sm font-bold text-ink">
-                      {submissionType === "Poem"
-                        ? `Poem ${index + 1} of ${POEM_SET_SIZE}`
-                        : submissionType}
+                      {submissionType}
                     </legend>
 
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -464,15 +523,15 @@ const Submit = () => {
                             {submissionType === "Poem" ? "Poem text" : `${submissionType} content`}
                           </span>
                           <span className="text-xs font-normal text-ink-300">
-                            {work.content.length}/{MAX_CONTENT_LENGTH}
+                            {work.content.length}/{maxContentLeng}
                           </span>
                         </span>
                         <textarea
                           value={work.content}
                           onChange={updateWork(index, "content")}
                           required
-                          minLength={MIN_CONTENT_LENGTH}
-                          maxLength={MAX_CONTENT_LENGTH}
+                          minLength={minContentLeng}
+                          maxLength={maxContentLeng}
                           rows={10}
                           placeholder={
                             submissionType === "Poem"
@@ -513,7 +572,9 @@ const Submit = () => {
               className={`rounded-xl p-3 text-sm ${
                 formStatus.tone === "success"
                   ? "bg-royal-50 text-royal-700"
-                  : "bg-error/10 text-error"
+                  : formStatus.tone === "info"
+                    ? "bg-brand-50 text-brand-800"
+                    : "bg-error/10 text-error"
               }`}
             >
               {formStatus.message}
@@ -522,9 +583,11 @@ const Submit = () => {
 
           <button
             type="submit"
-            className="btn h-14 min-h-14 w-full rounded-xl border-0 bg-royal-700 text-base font-bold text-white shadow-lg hover:bg-royal-800"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="btn h-14 min-h-14 w-full rounded-xl border-0 bg-royal-700 text-base font-bold text-white shadow-lg hover:bg-royal-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Check application
+            {submitting ? "Submitting..." : "Submit application"}
           </button>
         </div>
       </form>

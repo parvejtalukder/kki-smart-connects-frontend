@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import Loader from "./Loader";
 
 const navlinks = [
   { label: "Home", href: "/" },
@@ -30,8 +29,6 @@ const Header = () => {
       console.error("Logout error:", error);
     }
   };
-
-  if (loading) return <Loader />;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-paper-200/80 bg-paper-50/85 backdrop-blur-md">
@@ -70,13 +67,17 @@ const Header = () => {
                   ? "bg-brand-100 text-brand-900"
                   : "text-ink-700 hover:bg-brand-100/70 hover:text-brand-900"
               }`}
-              // className="rounded-lg px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-brand-100/70 hover:text-brand-900"
             >
               {link.label}
             </Link>
           ))}
 
-          {user ? (
+          {loading ? (
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-24 animate-pulse rounded-lg bg-paper-200/70"
+            />
+          ) : user ? (
             <button
               type="button"
               onClick={handleLogOut}
@@ -129,7 +130,14 @@ const Header = () => {
                 {link.label} 
               </Link>
             ))}
-            {user ? (
+            {loading ? (
+              <li>
+                <span
+                  aria-hidden="true"
+                  className="mx-2 my-1 block h-4 w-20 animate-pulse rounded bg-paper-200/70"
+                />
+              </li>
+            ) : user ? (
               <li>
                 <button type="button" onClick={handleLogOut}>
                   <LogOutIcon size={16} />

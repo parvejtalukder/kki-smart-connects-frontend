@@ -1,5 +1,5 @@
 import AllowUserOnly from "@/lib/protection/AllowUserOnly";
-import Submit from "./Submit";
+import ApplicationGate from "./ApplicationGate";
 
 export const metadata = {
    title: 'Authorship application | KKI Smart Connects',
@@ -8,7 +8,7 @@ export const metadata = {
 const page = () => {
     return (
         <AllowUserOnly>
-            <Submit></Submit>
+            <ApplicationGate></ApplicationGate>
         </AllowUserOnly>
     )
 }

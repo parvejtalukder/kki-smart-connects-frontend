@@ -26,9 +26,13 @@ export default async function apiFetch(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok || data.success === false) {
-    throw new Error(
+    const error = new Error(
       data.message || `Request failed (${response.status})`
     );
+
+    error.status = response.status;
+
+    throw error;
   }
 
   return data;

@@ -3,10 +3,6 @@ import "./globals.css";
 import HeadFootWrapper from "@/components/HeadFootWrapper";
 import AuthProvider from "@/context/auth/AuthProvider";
 import { Toaster } from "react-hot-toast";
-import Loader from "@/components/Loader";
-import RootLoader from "@/utils/RootLoader";
-// import { usePathname } from "next/navigation";
-// import useAuth from "@/hooks/useAuth";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,9 +35,7 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>
-          <RootLoader>
-            <HeadFootWrapper>{children}</HeadFootWrapper>
-          </RootLoader>
+          <HeadFootWrapper>{children}</HeadFootWrapper>
         </AuthProvider>
         <Toaster
           position="top-center"

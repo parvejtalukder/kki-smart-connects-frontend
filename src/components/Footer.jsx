@@ -4,7 +4,7 @@ import React from "react";
 
 const MAGAZINE_LINKS = [
   { label: "Magazine", href: "/m/" },
-  { label: "Authors", href: "/m/author" },
+  { label: "Authors", href: "/m/authors" },
   { label: "Submit Writing", href: "/m/submit" },
 ];
 

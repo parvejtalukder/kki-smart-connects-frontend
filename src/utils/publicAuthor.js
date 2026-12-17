@@ -1,0 +1,83 @@
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const toDate = (value) => {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+export const formatPublicDate = (value) => {
+  const date = toDate(value);
+
+  return date ? dateFormatter.format(date) : "Not available";
+};
+
+export const initialsOf = (value) => {
+  const parts = String(value || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2);
+
+  if (!parts.length) return "?";
+
+  return parts.map((part) => part[0]).join("").toUpperCase();
+};
+
+export const previewOf = (value, length = 240) => {
+  const text = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!text) return "";
+
+  return text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
+};
+
+export const authorPath = (author) => {
+  const identifier = author?.slug || author?._id;
+
+  return identifier ? `/m/author/${encodeURIComponent(String(identifier))}` : "/m/authors";
+};
+
+export const articlePath = (article) => {
+  const identifier = article?.slug || article?._id;
+
+  return identifier ? `/m/article/${encodeURIComponent(String(identifier))}` : "/m";
+};
+
+export const authorPagePath = (identifier, page) => {
+  const base = `/m/author/${encodeURIComponent(String(identifier))}`;
+
+  return page > 1 ? `${base}?page=${page}` : base;
+};
+
+export const directoryPagePath = (page, search) => {
+  const params = new URLSearchParams();
+
+  if (search) params.set("q", search);
+  if (page > 1) params.set("page", String(page));
+
+  const query = params.toString();
+
+  return query ? `/m/authors?${query}` : "/m/authors";
+};
+
+export const parsePageNumber = (value) => {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const page = Number.parseInt(raw, 10);
+
+  return Number.isInteger(page) && page > 0 ? page : 1;
+};
+
+export const readSearchValue = (value) => {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return typeof raw === "string" ? raw.trim().slice(0, 100) : "";
+};

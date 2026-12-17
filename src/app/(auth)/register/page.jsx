@@ -271,37 +271,6 @@ const Page = () => {
                 </div>
               </div>
 
-              {/* Username */}
-              {/* <div className="form-control">
-                <label htmlFor="username" className="label pb-2">
-                  <span className="label-text font-semibold">Username</span>
-                </label>
-
-                <div className="relative">
-                  <FiAtSign
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/40"
-                    size={18}
-                  />
-                  <input
-                    id="username"
-                    type="text"
-                    placeholder="Choose a username"
-                    autoComplete="username"
-                    required
-                    minLength={3}
-                    maxLength={30}
-                    pattern="[a-zA-Z0-9_]+"
-                    title="Use letters, numbers, and underscores only."
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="input input-bordered h-12 w-full rounded-xl pl-11 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
-                  />
-                </div>
-                <p className="mt-1 text-xs text-base-content/50">
-                  Letters, numbers, and underscores only.
-                </p>
-              </div> */}
-
               <div className="form-control">
                 <label htmlFor="email" className="label pb-2">
                   <span className="label-text font-semibold">

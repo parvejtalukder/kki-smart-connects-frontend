@@ -22,7 +22,6 @@ export default function UserProfileWithStats() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-4">
-        {/* Sidebar */}
         <div className="md:col-span-1">
           <Card className="p-0">
             <CardContent className="p-6">
@@ -65,9 +64,7 @@ export default function UserProfileWithStats() {
           </Card>
         </div>
 
-        {/* Main Content */}
         <div className="space-y-6 md:col-span-3">
-          {/* Stats */}
           <div className="grid gap-4 sm:grid-cols-3">
             <Card className="p-0">
               <CardContent className="p-6">
@@ -116,7 +113,6 @@ export default function UserProfileWithStats() {
             </Card>
           </div>
 
-          {/* Recent Activity */}
           <Card className="p-0">
             <CardContent className="p-6">
               <h3 className="mb-4 text-lg font-semibold">Recent Activity</h3>
