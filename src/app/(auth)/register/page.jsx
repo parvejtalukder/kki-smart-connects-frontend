@@ -1,13 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
-import { FiBookOpen, FiMail, FiLock, FiEye, FiEyeOff, FiArrowRight, FiFeather, FiShield, FiUser, FiAtSign, } from "react-icons/fi";
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  FiMail,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiArrowRight,
+  FiUser,
+  FiImage,
+  FiFeather,
+} from "react-icons/fi";
 import useAuth from "@/hooks/useAuth";
 import apiFetch from "@/utils/apiFetch";
-import toast, { ToastBar } from "react-hot-toast";
-import { redirect } from "next/navigation";
-import { FiImage } from "react-icons/fi";
+import toast from "react-hot-toast";
 
 const Page = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,24 +28,25 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
-  const [imageUploading, setImageUploading] = useState(false);
   const [accountCreated, setAccountCreated] = useState(false);
-  const { registerUser, updateUser, user } = useAuth();
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
+  const { registerUser, updateUser } = useAuth();
+  const router = useRouter();
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
 
     if (!file) return;
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       toast.error("Only JPEG, PNG, or WebP images are allowed.");
-      e.target.value = "";
+      event.target.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Image is too large. Maximum allowed size is 5 MB.");
-      e.target.value = "";
+      event.target.value = "";
       return;
     }
 
@@ -45,8 +54,8 @@ const Page = () => {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
+  const handleRegister = async (event) => {
+    event.preventDefault();
     setError("");
 
     if (!accountCreated) {
@@ -54,17 +63,26 @@ const Page = () => {
         setError("Password must contain at least 8 characters.");
         return;
       }
+
       if (password !== confirmPassword) {
         setError("Passwords do not match.");
+        return;
+      }
+
+      if (!profileImage) {
+        setError("Please add a profile photo.");
         return;
       }
     }
 
     setLoading(true);
-    try {
-      const displayName = fullName.trim();
 
+    let created = accountCreated;
+
+    try {
       if (!accountCreated) {
+        const displayName = fullName.trim();
+
         const response = await registerUser(email.trim(), password);
 
         if (!response.user) {
@@ -79,50 +97,42 @@ const Page = () => {
         });
 
         setAccountCreated(true);
-        toast.success("Account Created!");
+        created = true;
       }
 
-      if (profileImage) {
-        setImageUploading(true);
+      const formData = new FormData();
+      formData.append("image", profileImage);
 
-        const formData = new FormData();
-        formData.append("image", profileImage);
+      const upload = await apiFetch("/uploads/profile", {
+        method: "POST",
+        body: formData,
+      });
 
-        const upload = await apiFetch("/uploads/profile", {
-          method: "POST",
-          body: formData,
-        });
+      const photoURL = upload?.data?.url;
 
-        const photoURL = upload?.data?.url;
-
-        if (photoURL) {
-          await apiFetch("/users/me", {
-            method: "PUT",
-            body: JSON.stringify({ displayName, photoURL }),
-          });
-        }
-
-        setImageUploading(false);
+      if (!photoURL) {
+        throw new Error("Photo upload failed.");
       }
 
-      window.location.assign("/");
+      await apiFetch("/users/me", {
+        method: "PUT",
+        body: JSON.stringify({ displayName: fullName.trim(), photoURL }),
+      });
+
+      toast.success("Account Created!");
+      router.replace("/");
     } catch (error) {
       console.error("Registration error:", error);
-      setImageUploading(false);
 
       if (error.code === "auth/email-already-in-use") {
         setError("This email is already registered.");
         toast.error("Email already registered!");
-      } else if (accountCreated) {
-        setError(
-          "Your account was created, but the photo upload failed. You can retry or continue without a photo."
-        );
+      } else if (created) {
+        setError("Photo upload failed. Please try again.");
         toast.error("Photo upload failed!");
       } else {
-        setError(
-          "Your account may have been created, but an operation failed. Please check your account before trying again."
-        );
-        toast.error("Registration process incomplete!");
+        setError("Registration failed. Please try again.");
+        toast.error("Registration failed!");
       }
     } finally {
       setLoading(false);
@@ -130,88 +140,56 @@ const Page = () => {
   };
 
   return (
-    <main className="min-h-screen bg-transparent p-3 sm:p-6 lg:p-10">
-      <div className="mx-auto grid min-h-[calc(100vh-3rem)] max-w-6xl overflow-hidden rounded-3xl border border-base-300 bg-base-100 shadow-xl lg:grid-cols-2">
-
-        <section className="relative flex flex-col justify-between overflow-hidden bg-brand-100 p-7 text-ink sm:p-10 lg:p-12">
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[35px] border-brand-200/70" />
-          <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-brand-200/50 blur-2xl" />
-
-          <Link href="/" className="relative z-10 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-brand-200 shadow-lg">
-              <FiFeather size={24} />
-            </div>
-            <div>
-              <h2 className="text-xl font-black tracking-tight">
-                KKI Smart Connects
-              </h2>
-              <p className="text-xs text-ink-500">
-                Publication · Collaboration · Community
-              </p>
-            </div>
-          </Link>
-
-          <div className="relative z-10 my-12">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand-300 bg-white/60 px-4 py-2 text-sm font-medium">
-              <FiBookOpen />
-              <span>Your literary journey starts here</span>
+    <main className="flex min-h-screen items-center justify-center p-4 sm:p-6 lg:p-10">
+      <div className="w-full max-w-4xl rounded-3xl border border-base-300 bg-base-100 p-6 shadow-lg sm:p-8 lg:p-10">
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+          <div className="lg:pr-4">
+            <div className="mb-6 flex items-center gap-3 lg:mb-8">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-brand-200">
+                <FiFeather size={22} />
+              </div>
+              <div>
+                <p className="text-sm font-black tracking-tight">
+                  KKI Smart Connects
+                </p>
+                <p className="text-xs text-base-content/50">
+                  Publication · Collaboration · Community
+                </p>
+              </div>
             </div>
 
-            <h1 className="max-w-lg text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-              Discover stories.
-              <br />
-              <span className="text-brand-700">
-                Connect through words.
-              </span>
-            </h1>
-
-            <p className="mt-6 max-w-md text-base leading-7 text-ink-700">
-              Create your free reader account to explore published works,
-              discover talented authors, and follow the voices that inspire you.
+            <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-700">
+              Join our community
             </p>
 
-            <div className="mt-9 space-y-4">
+            <h2 className="text-3xl font-black tracking-tight text-base-content sm:text-4xl">
+              Create your account
+            </h2>
+
+            <p className="mt-3 text-sm leading-6 text-base-content/60">
+              Start as a reader. You can complete your author profile later.
+            </p>
+
+            <ul className="mt-8 hidden space-y-4 lg:block">
               {[
                 "Explore published literary works",
                 "Follow your favorite authors",
                 "Build your own reading journey",
               ].map((feature) => (
-                <div key={feature} className="flex items-center gap-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-200 text-brand-900">
+                <li key={feature} className="flex items-center gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800">
                     <FiArrowRight size={14} />
                   </span>
                   <span className="text-sm font-medium text-ink-700">
                     {feature}
                   </span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          <div className="relative z-10 flex items-center gap-2 text-xs text-ink-500">
-            <FiShield size={15} />
-            <span>Your account, your reading journey.</span>
-          </div>
-        </section>
-
-        <section className="flex items-center justify-center p-6 sm:p-10 lg:p-12">
-          <div className="w-full max-w-md">
-            <div className="mb-7">
-              <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-brand-700">
-                Join our community
-              </p>
-
-              <h2 className="text-3xl font-black tracking-tight text-base-content sm:text-4xl">
-                Create your account
-              </h2>
-
-              <p className="mt-3 text-sm leading-6 text-base-content/60">
-                Start as a reader. You can complete your author profile later.
-              </p>
-            </div>
-
+          <div className="lg:border-l lg:border-base-300 lg:pl-10">
             <form onSubmit={handleRegister} className="space-y-4">
-            
               <div className="form-control">
                 <label htmlFor="fullName" className="label pb-2">
                   <span className="label-text font-semibold">Full name</span>
@@ -231,7 +209,7 @@ const Page = () => {
                     maxLength={100}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="input input-bordered h-12 w-full rounded-xl pl-11 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
+                    className="input input-bordered h-14 w-full rounded-xl pl-11 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
                   />
                 </div>
               </div>
@@ -239,7 +217,7 @@ const Page = () => {
               <div className="form-control">
                 <div className="label pb-1">
                   <span className="label-text font-semibold">
-                    Profile picture
+                    Profile photo
                   </span>
                 </div>
 
@@ -255,17 +233,18 @@ const Page = () => {
                       <FiImage size={28} className="text-base-content/40" />
                     )}
                   </div>
-                  
+
                   <div className="flex-1">
                     <input
                       id="profileImage"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={handleImageChange}
+                      required
                       className="file-input file-input-bordered h-12 w-full rounded-xl"
                     />
                     <p className="mt-2 text-xs text-base-content/50">
-                      JPG, PNG, or other supported image formats. Maximum 5 MB.
+                      Required. JPG, PNG, or WebP, max 5 MB.
                     </p>
                   </div>
                 </div>
@@ -292,7 +271,7 @@ const Page = () => {
                     maxLength={254}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="input input-bordered h-12 w-full rounded-xl pl-11 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
+                    className="input input-bordered h-14 w-full rounded-xl pl-11 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
                   />
                 </div>
               </div>
@@ -316,7 +295,7 @@ const Page = () => {
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="input input-bordered h-12 w-full rounded-xl pl-11 pr-12 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
+                    className="input input-bordered h-14 w-full rounded-xl pl-11 pr-12 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
                   />
                   <button
                     type="button"
@@ -350,7 +329,7 @@ const Page = () => {
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="input input-bordered h-12 w-full rounded-xl pl-11 pr-12 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
+                    className="input input-bordered h-14 w-full rounded-xl pl-11 pr-12 focus:border-royal-500 focus:outline-none focus:ring-2 focus:ring-royal-500/25"
                   />
                   <button
                     type="button"
@@ -380,22 +359,18 @@ const Page = () => {
                 </p>
               )}
 
-              {accountCreated && (
-                <button
-                  type="button"
-                  onClick={() => window.location.assign("/")}
-                  className="btn h-12 min-h-12 w-full rounded-xl border border-base-300 bg-base-100 font-semibold text-base-content hover:bg-base-200"
-                >
-                  Continue without a photo
-                </button>
-              )}
-
               <button
                 type="submit"
                 disabled={loading}
-                className="btn h-14 min-h-14 w-full rounded-xl border-0 bg-ink text-base font-bold text-white shadow-lg transition hover:bg-royal-700"
+                className="btn h-14 min-h-14 w-full rounded-xl border-0 bg-ink text-base font-bold text-white shadow-lg transition hover:bg-royal-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? (imageUploading ? "Uploading photo..." : "Please wait...") : accountCreated ? (profileImage ? "Retry photo upload" : "Continue") : "Create account"}
+                {loading
+                  ? accountCreated
+                    ? "Uploading photo..."
+                    : "Creating account..."
+                  : accountCreated
+                    ? "Upload photo"
+                    : "Create account"}
                 {!loading && <FiArrowRight size={18} />}
               </button>
             </form>
@@ -414,7 +389,7 @@ const Page = () => {
               </Link>
             </p>
 
-            <p className="mt-7 text-center text-xs leading-5 text-base-content/50">
+            <p className="mt-6 text-center text-xs leading-5 text-base-content/50">
               By creating an account, you agree to our{" "}
               <Link href="/terms" className="underline underline-offset-2">
                 Terms of Service
@@ -426,7 +401,7 @@ const Page = () => {
               .
             </p>
           </div>
-        </section>
+        </div>
       </div>
     </main>
   );
