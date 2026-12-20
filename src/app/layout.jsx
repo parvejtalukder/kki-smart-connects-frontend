@@ -11,10 +11,13 @@ const tiroBangla = Tiro_Bangla({
   style: ["normal", "italic"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
 export const metadata = {
   title: "KKI | Global Creative & Literary Organization",
   description:
     "Kavya Kishor International (KKI) is a global creative and cultural organization connecting writers, poets, creators, and communities through literature, publications, collaboration, and cultural initiatives.",
+  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
 };
 
 export default function RootLayout({ children }) {

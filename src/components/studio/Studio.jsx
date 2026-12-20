@@ -234,7 +234,7 @@ const Studio = () => {
                 <RefreshCw className="size-4" />
               </button>
 
-              <Link href="/m/submit" className={primaryButtonClass}>
+              <Link href="/m/studio/new" className={primaryButtonClass}>
                 <PenLine className="size-4" />
                 New Submission
               </Link>

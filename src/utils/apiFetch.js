@@ -31,6 +31,7 @@ export default async function apiFetch(path, options = {}) {
     );
 
     error.status = response.status;
+    error.code = data.code;
 
     throw error;
   }

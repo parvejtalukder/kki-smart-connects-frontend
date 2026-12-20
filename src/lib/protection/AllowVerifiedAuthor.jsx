@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LoaderCircle, Lock, RefreshCw } from "lucide-react";
+import { Lock, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import KKILoader from "@/components/KKILoader";
 import { StudioContext } from "@/context/studio/StudioContext";
 import useAuth from "@/hooks/useAuth";
 import useStudioResource from "@/hooks/useStudioResource";
@@ -20,10 +21,12 @@ const CenteredState = ({ children }) => (
 
 const LoadingState = () => (
   <CenteredState>
-    <div className="flex items-center gap-2 text-sm text-ink-500">
-      <LoaderCircle className="h-4 w-4 animate-spin text-brand-500" />
-      Checking your author access...
-    </div>
+    <KKILoader
+      variant="inline"
+      size={48}
+      label="Checking your author access"
+      message="Checking your author access..."
+    />
   </CenteredState>
 );
 
@@ -31,8 +34,10 @@ const AllowVerifiedAuthor = ({ children }) => {
   const { user, loading, logOut } = useAuth();
   const router = useRouter();
   const hasRedirected = useRef(false);
+  const isAdmin =
+    user?.role === "admin" || user?.dbUser?.role === "admin";
 
-  const studio = useStudioResource(user ? "/author/studio" : null);
+  const studio = useStudioResource(user && !isAdmin ? "/author/studio" : null);
 
   useEffect(() => {
     if (loading || user || hasRedirected.current) return;
@@ -41,6 +46,13 @@ const AllowVerifiedAuthor = ({ children }) => {
     toast.error("Sign in to continue");
     router.replace("/login");
   }, [loading, user, router]);
+
+  useEffect(() => {
+    if (loading || !user || !isAdmin || hasRedirected.current) return;
+
+    hasRedirected.current = true;
+    router.replace("/admin");
+  }, [loading, user, isAdmin, router]);
 
   useEffect(() => {
     if (studio.status !== 401 || hasRedirected.current) return;
@@ -60,12 +72,24 @@ const AllowVerifiedAuthor = ({ children }) => {
     }
   };
 
-  if (
-    loading ||
-    !user ||
-    studio.loading ||
-    studio.status === 401
-  ) {
+  if (loading || !user) {
+    return <LoadingState />;
+  }
+
+  if (isAdmin) {
+    return (
+      <CenteredState>
+        <KKILoader
+          variant="inline"
+          size={48}
+          label="Redirecting to the admin dashboard"
+          message="Redirecting to the admin dashboard..."
+        />
+      </CenteredState>
+    );
+  }
+
+  if (studio.loading || studio.status === 401) {
     return <LoadingState />;
   }
 

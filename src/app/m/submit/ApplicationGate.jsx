@@ -19,9 +19,9 @@ import {
 } from "@/utils/studio";
 
 const PageShell = ({ children }) => (
-  <main className="min-h-screen bg-paper p-3 sm:p-6 lg:p-10">
+  <div className="min-h-screen bg-paper p-3 sm:p-6 lg:p-10">
     <div className="mx-auto max-w-3xl">{children}</div>
-  </main>
+  </div>
 );
 
 const LoadingCard = ({ label }) => (

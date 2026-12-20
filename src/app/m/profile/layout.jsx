@@ -9,10 +9,10 @@ export const metadata = {
 
 export default function ProfileLayout({ children }) {
   return (
-    <main className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-paper">
       <AllowUserOnly>
       {children}
       </AllowUserOnly>
-    </main>
+    </div>
   );
 }

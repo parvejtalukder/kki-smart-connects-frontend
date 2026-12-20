@@ -50,7 +50,7 @@ const ChatSidebar = ({
           </div>
 
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
-            <Link href={"/"}>
+            <Link href="/" aria-label="Back to home">
               <HomeIcon className="h-5 w-5" />
             </Link>
           </div>
@@ -60,6 +60,7 @@ const ChatSidebar = ({
           <button
             type="button"
             onClick={() => onTabChange("conversations")}
+            aria-pressed={activeTab === "conversations"}
             className={tabClass("conversations")}
           >
             <MessageCircle className="h-4 w-4" />
@@ -74,6 +75,7 @@ const ChatSidebar = ({
           <button
             type="button"
             onClick={() => onTabChange("users")}
+            aria-pressed={activeTab === "users"}
             className={tabClass("users")}
           >
             <Users className="h-4 w-4" />
@@ -86,6 +88,11 @@ const ChatSidebar = ({
           <input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
+            aria-label={
+              activeTab === "conversations"
+                ? "Search conversations"
+                : "Search community members"
+            }
             placeholder={
               activeTab === "conversations"
                 ? "Search conversations..."

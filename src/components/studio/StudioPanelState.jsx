@@ -1,9 +1,9 @@
-import { LoaderCircle } from "lucide-react";
+import KKILoader from "@/components/KKILoader";
 
 const StudioPanelState = ({ tone, title, message, action }) => (
   <div className="rounded-2xl border border-dashed border-paper-200 bg-white px-5 py-12 text-center sm:px-8">
     {tone === "loading" ? (
-      <LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin text-brand-500" />
+      <KKILoader variant="inline" size={44} label={title || "Loading"} />
     ) : null}
 
     <p className="text-sm font-semibold text-ink-700">{title}</p>

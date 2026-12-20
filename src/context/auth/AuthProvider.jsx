@@ -1,7 +1,17 @@
 "use client";
 
-import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile } from "firebase/auth";
+import {
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 import { AuthContext } from "./AuthContext";
 import { auth } from "@/config/config.firebase";
@@ -13,15 +23,18 @@ const getusersFromDB = async () => {
   try {
     const data = await apiFetch("/users/me");
 
-    return data.user;
+    return { user: data.user ?? null, error: null };
   } catch (error) {
     console.error("getusersFromDB error:", error);
-    return null;
+    return { user: null, error };
   }
 };
 
-const AuthProvider = ({ children }) => {
+const isBlockedAccountError = (error) =>
+  error?.code === "ACCOUNT_BLOCKED" ||
+  (error?.status === 403 && /blocked/i.test(error?.message || ""));
 
+const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -30,7 +43,6 @@ const AuthProvider = ({ children }) => {
   };
 
   const signInUser = (email, password) => {
-    
     return signInWithEmailAndPassword(auth, email, password);
   };
 
@@ -56,8 +68,27 @@ const AuthProvider = ({ children }) => {
     return updateProfile(auth.currentUser, profile);
   };
 
+  const handleBlockedAccount = async (error) => {
+    toast.error(
+      error?.message ||
+        "Your account has been blocked. Please contact the editorial team."
+    );
+    setUser(null);
+
+    try {
+      await signOut(auth);
+    } catch (signOutError) {
+      console.error("Blocked account sign out failed:", signOutError);
+    }
+  };
+
   const refreshUser = async () => {
-    const dbUser = await getusersFromDB();
+    const { user: dbUser, error } = await getusersFromDB();
+
+    if (isBlockedAccountError(error)) {
+      await handleBlockedAccount(error);
+      return null;
+    }
 
     if (!dbUser) return null;
 
@@ -70,29 +101,36 @@ const AuthProvider = ({ children }) => {
     return dbUser;
   };
 
- useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-    try {
-      if (!currentUser) {
-        setUser(null);
-        return;
-      }
-      const usersFromDB = await getusersFromDB();
-      setUser({
-        ...currentUser,
-        role: usersFromDB?.role ?? null,
-        dbUser: usersFromDB,
-      });
-    } catch (error) {
-      console.error("Auth state error:", error);
-      setUser(currentUser);
-    } finally {
-      setLoading(false);
-    }
-  });
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      try {
+        if (!currentUser) {
+          setUser(null);
+          return;
+        }
 
-  return () => unsubscribe();
-}, []);
+        const { user: usersFromDB, error } = await getusersFromDB();
+
+        if (isBlockedAccountError(error)) {
+          await handleBlockedAccount(error);
+          return;
+        }
+
+        setUser({
+          ...currentUser,
+          role: usersFromDB?.role ?? null,
+          dbUser: usersFromDB,
+        });
+      } catch (error) {
+        console.error("Auth state error:", error);
+        setUser(currentUser);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const authInfo = {
     user,
@@ -108,9 +146,7 @@ const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={authInfo}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={authInfo}>{children}</AuthContext.Provider>
   );
 };
 

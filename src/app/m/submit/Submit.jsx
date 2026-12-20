@@ -222,7 +222,7 @@ const Submit = () => {
   };
 
   return (
-    <main className="min-h-screen bg-paper p-3 sm:p-6 lg:p-10">
+    <div className="min-h-screen bg-paper p-3 sm:p-6 lg:p-10">
       <form
         onSubmit={handleSubmit}
         onInvalid={(event) => {
@@ -591,7 +591,7 @@ const Submit = () => {
           </button>
         </div>
       </form>
-    </main>
+    </div>
   );
 };
 

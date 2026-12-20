@@ -6,6 +6,7 @@ export const metadata = {
   title: "Authors | KKI Smart Connects",
   description:
     "Browse verified authors published by Kavya Kishor International.",
+  alternates: { canonical: "/m/authors" },
 };
 
 export default async function AuthorsPage({ searchParams }) {

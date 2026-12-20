@@ -132,28 +132,33 @@ const CategoryNav = ({ activeCategory, q, categories = [] }) => {
   );
 };
 
-const ArticleRow = ({ post }) => {
+const PostCard = ({ post }) => {
   const image = featuredImageOf(post.featuredImage);
 
   return (
-    <article className="flex flex-col gap-4 py-6 first:pt-0 last:pb-0 sm:flex-row-reverse sm:items-start">
+    <article className="group flex h-full flex-col overflow-hidden rounded-md border border-border-hairline bg-light-surface transition-colors hover:border-light-primary">
       {image ? (
         <Link
           href={articlePath(post)}
-          className="relative block aspect-[16/9] w-full shrink-0 overflow-hidden rounded-md border border-border-hairline bg-paper-warm sm:aspect-[4/3] sm:w-48 lg:w-56"
+          aria-label={post.title}
+          className="relative block aspect-[16/9] w-full overflow-hidden border-b border-border-hairline bg-paper-warm"
         >
           <Image
             src={image.url}
             alt={image.alt || post.title}
             fill
             unoptimized
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 192px, 224px"
-            className="object-cover"
+            sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 448px"
+            className="object-cover transition-opacity group-hover:opacity-90"
           />
         </Link>
-      ) : null}
+      ) : (
+        <div className="flex aspect-[16/9] w-full items-center justify-center border-b border-border-hairline bg-paper-warm">
+          <BookOpen className="size-7 text-light-on-surface-variant" />
+        </div>
+      )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-body text-xs text-light-on-surface-variant">
           <span className="font-label text-[11px] font-semibold uppercase tracking-[0.08em] text-light-primary">
             {post.category}
@@ -162,35 +167,37 @@ const ArticleRow = ({ post }) => {
           <span className="font-mono text-[11px] tabular-nums">
             {formatShortDate(post.publishedAt)}
           </span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono text-[11px] tabular-nums">
-            {readTimeOf(post.wordCount)} min read
-          </span>
         </div>
 
-        <h2 className="font-headline text-xl leading-8 font-semibold text-light-on-surface sm:text-2xl">
+        <h2 className="font-headline text-xl leading-8 font-semibold text-light-on-surface">
           <Link
             href={articlePath(post)}
-            className="transition-colors hover:text-light-primary"
+            className="line-clamp-2 transition-colors group-hover:text-light-primary"
           >
             {post.title}
           </Link>
         </h2>
 
         {post.excerpt ? (
-          <p className="line-clamp-2 font-prose text-base leading-7 text-light-on-surface-variant">
-            {previewOf(post.excerpt, 220)}
+          <p className="line-clamp-3 font-prose text-sm leading-6 text-light-on-surface-variant">
+            {previewOf(post.excerpt, 180)}
           </p>
-        ) : null}
+        ) : (
+          <span aria-hidden="true">&nbsp;</span>
+        )}
 
-        <p className="font-body text-xs text-light-on-surface-variant">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border-hairline pt-3">
           <Link
             href={authorPath(post.author)}
-            className="font-label text-xs font-medium text-light-on-surface transition-colors hover:text-light-primary"
+            className="font-label text-[11px] font-semibold text-light-on-surface transition-colors hover:text-light-primary"
           >
             {post.author?.publicName || "KKI author"}
           </Link>
-        </p>
+
+          <span className="font-mono text-[11px] tabular-nums text-light-on-surface-variant">
+            {readTimeOf(post.wordCount)} min read
+          </span>
+        </div>
       </div>
     </article>
   );
@@ -320,20 +327,26 @@ const ErrorState = ({ message, retryHref }) => (
 );
 
 const MagazineFeedSkeleton = () => (
-  <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+  <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
     <div className="flex flex-col gap-4 border-b border-border-hairline pb-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="h-8 w-40 animate-pulse rounded bg-paper-warm" />
       <div className="h-10 w-full animate-pulse rounded-md border border-border-hairline bg-paper-warm sm:w-80" />
     </div>
 
-    <div className="divide-y divide-border-hairline">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="py-6 first:pt-6">
-          <div className="h-3 w-36 animate-pulse rounded bg-paper-warm" />
-          <div className="mt-3 h-6 w-3/4 animate-pulse rounded bg-paper-warm" />
-          <div className="mt-3 h-4 w-full animate-pulse rounded bg-paper-warm" />
-          <div className="mt-2 h-4 w-2/3 animate-pulse rounded bg-paper-warm" />
-          <div className="mt-3 h-3 w-24 animate-pulse rounded bg-paper-warm" />
+    <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div
+          key={index}
+          className="animate-pulse overflow-hidden rounded-md border border-border-hairline bg-light-surface"
+        >
+          <div className="aspect-[16/9] w-full bg-paper-warm" />
+          <div className="space-y-3 p-5">
+            <div className="h-3 w-36 rounded bg-paper-warm" />
+            <div className="h-6 w-4/5 rounded bg-paper-warm" />
+            <div className="h-4 w-full rounded bg-paper-warm" />
+            <div className="h-4 w-2/3 rounded bg-paper-warm" />
+            <div className="h-3 w-24 rounded bg-paper-warm" />
+          </div>
         </div>
       ))}
     </div>
@@ -351,7 +364,7 @@ const MagazineFeed = ({
   const hasFilters = Boolean(q || category);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <header className="flex flex-col gap-4 border-b border-border-hairline pb-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-headline text-2xl leading-8 font-semibold tracking-[-0.01em] text-light-on-surface">
@@ -373,13 +386,13 @@ const MagazineFeed = ({
         <EmptyState hasFilters={hasFilters} />
       ) : (
         <>
-          <div className="divide-y divide-border-hairline">
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
             {posts.map((post) => (
-              <ArticleRow key={post._id} post={post} />
+              <PostCard key={post._id} post={post} />
             ))}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-8">
             <FeedPagination
               page={pagination?.page ?? 1}
               totalPages={pagination?.totalPages ?? 1}

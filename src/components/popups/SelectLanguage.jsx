@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Languages, Search, X } from "lucide-react";
 import useAuth from "@/hooks/useAuth";
 import apiFetch from "@/utils/apiFetch";
@@ -56,7 +56,19 @@ export default function SelectLanguage({
     );
   }, [search]);
 
-  const closeDialog = () => onOpenChange?.(false);
+  const closeDialog = useCallback(() => onOpenChange?.(false), [onOpenChange]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") closeDialog();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, closeDialog]);
 
   const { refreshUser } = useAuth();
 
@@ -125,6 +137,7 @@ export default function SelectLanguage({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
+            aria-label="Search languages"
             placeholder="Search languages..."
             autoFocus
             className="h-11 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"

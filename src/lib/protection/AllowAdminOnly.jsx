@@ -3,9 +3,10 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LoaderCircle, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import KKILoader from "@/components/KKILoader";
 import useAuth from "@/hooks/useAuth";
 
 const AllowAdminOnly = ({ children }) => {
@@ -34,10 +35,12 @@ const AllowAdminOnly = ({ children }) => {
   if (loading || !user) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-paper px-4">
-        <div className="flex items-center gap-2 text-sm text-ink-500">
-          <LoaderCircle className="h-4 w-4 animate-spin text-brand-500" />
-          Checking your access...
-        </div>
+        <KKILoader
+          variant="inline"
+          size={48}
+          label="Checking your access"
+          message="Checking your access..."
+        />
       </div>
     );
   }

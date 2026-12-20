@@ -222,11 +222,11 @@ const MagazineArticle = ({ article, related = [], recent = [] }) => {
             {article.title}
           </h1>
 
-          {subtitle ? (
+          {/* {subtitle ? (
             <p className="text-pretty font-prose text-lg leading-[32px] text-light-on-surface-variant sm:text-xl">
               {previewOf(subtitle, 240)}
             </p>
-          ) : null}
+          ) : null} */}
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-3">

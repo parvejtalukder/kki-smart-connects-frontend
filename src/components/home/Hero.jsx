@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 
 const Hero = () => {
@@ -22,19 +20,18 @@ const Hero = () => {
           </span>
         </h1>
         <p className="mt-6 max-w-2xl text-base leading-7 text-ink-500 animate-fade-up [animation-delay:160ms] sm:text-lg">
-          A unified digital platform for KKI authors, readers, editors, reviewers, and
-          collaborators to publish creative works, manage editorial processes, and communicate
-          across languages.
+          A unified digital platform for KKI authors, readers, and collaborators to
+          publish creative works and communicate across languages.
         </p>
         <div className="mt-9 flex w-full flex-col items-center justify-center gap-3 animate-fade-up [animation-delay:240ms] sm:w-auto sm:flex-row">
           <Link
-            href="/m/"
+            href="/m"
             className="w-full rounded-xl bg-royal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-royal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal-600 sm:w-auto"
           >
             Explore KKI Magazine
           </Link>
           <Link
-            href="/chat/"
+            href="/chat"
             className="w-full rounded-xl border border-brand-300 bg-white/70 px-6 py-3 text-sm font-semibold text-brand-900 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-brand-400 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal-600 sm:w-auto"
           >
             Smart Connects

@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import useAuth from "@/hooks/useAuth";
-import { LogInIcon, LogOutIcon } from "lucide-react";
+import { LogInIcon, LogOutIcon, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,8 +19,25 @@ const Header = () => {
   const { user, logOut, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   const handleLogOut = async () => {
+    closeMenu();
+
     try {
       await logOut();
       toast.success("Logged Out!");
@@ -29,6 +47,8 @@ const Header = () => {
       console.error("Logout error:", error);
     }
   };
+
+  const isActive = (href) => pathname === href;
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-paper-200/80 bg-paper-50/85 backdrop-blur-md">
@@ -54,16 +74,14 @@ const Header = () => {
           </div>
         </Link>
 
-        <nav
-          aria-label="Main"
-          className="hidden items-center gap-3 md:flex"
-        >
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
           {navlinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                pathname === link.href
+                isActive(link.href)
                   ? "bg-brand-100 text-brand-900"
                   : "text-ink-700 hover:bg-brand-100/70 hover:text-brand-900"
               }`}
@@ -98,66 +116,74 @@ const Header = () => {
           )}
         </nav>
 
-        <div className="flex lg:hidden dropdown dropdown-end">
-          <div
-            tabIndex={0}
-            role="button"
-            aria-label="Open navigation menu"
-            className="btn btn-ghost btn-circle avatar"
-          >
-            <div className="flex w-10 items-center justify-center rounded-full">
-              <Image
-                src={user?.dbUser?.photoURL || "/media/kki.webp"}
-                width={40}
-                height={40}
-                alt="KKI menu"
-                className="h-full w-full object-contain"
-              />
-            </div>
-          </div>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          className="inline-flex size-10 items-center justify-center rounded-lg border border-paper-200 bg-white text-ink-700 transition hover:bg-brand-50 md:hidden"
+        >
+          {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+      </div>
 
-          <ul
-            tabIndex={-1}
-            className="menu menu-sm dropdown-content z-10 mt-3 w-52 rounded-box bg-white p-2 shadow"
-          >
-               {navlinks.map((link) => (
-              <Link 
-                key={link.href}
-                href={link.href} 
-                className={pathname === link.href ? "bg-brand-100 font-semibold text-brand-900" : ""} 
-                aria-current={pathname === link.href ? "page" : undefined}
-              > 
-                {link.label} 
-              </Link>
+      {menuOpen ? (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="border-t border-paper-100 bg-white px-4 py-3 md:hidden"
+        >
+          <ul className="flex flex-col gap-1">
+            {navlinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={closeMenu}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className={`block rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                    isActive(link.href)
+                      ? "bg-brand-100 text-brand-900"
+                      : "text-ink-700 hover:bg-paper-50"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </li>
             ))}
-            {loading ? (
-              <li>
+
+            <li className="pt-2">
+              {loading ? (
                 <span
                   aria-hidden="true"
-                  className="mx-2 my-1 block h-4 w-20 animate-pulse rounded bg-paper-200/70"
+                  className="block h-10 w-full animate-pulse rounded-lg bg-paper-100"
                 />
-              </li>
-            ) : user ? (
-              <li>
-                <button type="button" onClick={handleLogOut}>
+              ) : user ? (
+                <button
+                  type="button"
+                  onClick={handleLogOut}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-royal-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-royal-700"
+                >
                   <LogOutIcon size={16} />
                   Log Out
                 </button>
-              </li>
-            ) : (
-              <li>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => router.push("/login")}
+                  onClick={() => {
+                    closeMenu();
+                    router.push("/login");
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-royal-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-royal-700"
                 >
                   <LogInIcon size={16} />
                   Log In
                 </button>
-              </li>
-            )}
+              )}
+            </li>
           </ul>
-        </div>
-      </div>
+        </nav>
+      ) : null}
     </header>
   );
 };

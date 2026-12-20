@@ -1,12 +1,13 @@
 "use client";
 
+import { Suspense } from "react";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import ChatWindow from "@/components/chat/ChatWindow";
 import Loader from "@/components/Loader";
 import SelectLanguage from "@/components/popups/SelectLanguage";
 import useChat from "@/hooks/useChat";
 
-const Chat = () => {
+const ChatContent = () => {
   const {
     loading,
     dbUser,
@@ -56,7 +57,7 @@ const Chat = () => {
         onLanguageSelect={handleLanguageSelect}
       />
 
-      <main className="h-dvh min-h-[480px] w-full bg-paper md:p-4 lg:p-6">
+      <div className="h-dvh min-h-[480px] w-full bg-paper md:p-4 lg:p-6">
         <div className="mx-auto flex h-full max-w-[1600px] overflow-hidden border-paper-200 bg-white md:rounded-2xl md:border md:shadow-sm">
           <ChatSidebar
             mobileChatOpen={mobileChatOpen}
@@ -89,9 +90,15 @@ const Chat = () => {
             onExploreMembers={handleFindPeople}
           />
         </div>
-      </main>
+      </div>
     </>
   );
 };
 
-export default Chat;
+export default function Chat() {
+  return (
+    <Suspense fallback={<Loader />}>
+      <ChatContent />
+    </Suspense>
+  );
+}

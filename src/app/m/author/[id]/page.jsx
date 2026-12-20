@@ -32,6 +32,7 @@ export async function generateMetadata({ params }) {
   return {
     title: `${author.publicName} | KKI Smart Connects`,
     description,
+    alternates: { canonical: `/m/author/${encodeURIComponent(String(id))}` },
     openGraph: {
       type: "profile",
       title: author.publicName,

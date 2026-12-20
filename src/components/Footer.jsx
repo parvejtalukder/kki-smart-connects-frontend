@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
 
 const MAGAZINE_LINKS = [
-  { label: "Magazine", href: "/m/" },
+  { label: "Magazine", href: "/m" },
   { label: "Authors", href: "/m/authors" },
   { label: "Submit Writing", href: "/m/submit" },
 ];
@@ -28,7 +27,7 @@ const Footer = () => {
               <p className="text-xs text-ink-500">Connect. Communicate. Collaborate.</p>
             </div>
           </div>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-ink-500">A connected digital platform for KKI authors, readers, editors, reviewers, and collaborators to publish, communicate, and collaborate.</p>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-ink-500">A connected digital platform for KKI authors, readers, and collaborators to publish, communicate, and collaborate.</p>
           <p className="mt-4 text-sm font-semibold text-brand-700">Publish. Connect. Collaborate.</p>
         </div>
         <div>
@@ -43,7 +42,7 @@ const Footer = () => {
             ))}
 
             <li>
-              <Link href="/chat/" className="text-sm text-ink-500 transition hover:text-royal-700 hover:underline">Smart Connects</Link>
+              <Link href="/chat" className="text-sm text-ink-500 transition hover:text-royal-700 hover:underline">Smart Connects</Link>
             </li>
           </ul>
         </div>
@@ -53,7 +52,7 @@ const Footer = () => {
           <ul className="mt-4 space-y-2.5">
             {KKI_LINKS.map((link) => (
               <li key={link.label}>
-                <a href={link.href} target="_blank" className="text-sm text-ink-500 transition hover:text-royal-700 hover:underline">
+                <a href={link.href} target="_blank" rel="noreferrer" className="text-sm text-ink-500 transition hover:text-royal-700 hover:underline">
                   {link.label}
                 </a>
               </li>
@@ -65,7 +64,7 @@ const Footer = () => {
         <p className="text-xs text-ink-500">{new Date().getFullYear()} Kavya Kishor International. All rights reserved.</p>
 
         <p className="text-xs text-ink-500">Developed by{" "}
-          <Link href="https://parvejhusentalukder.com/" target="_blank" className="font-semibold text-royal-700 hover:underline">PHT</Link>
+          <Link href="https://parvejhusentalukder.com/" target="_blank" rel="noreferrer" className="font-semibold text-royal-700 hover:underline">PHT</Link>
         </p>
       </div>
     </footer>

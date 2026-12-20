@@ -11,9 +11,10 @@ const MessageInput = ({ draft, onDraftChange, onSend, sending, loadingMessages }
       >
         <button
           type="button"
+          disabled
           title="Image uploads are not connected yet"
           aria-label="Image uploads not available"
-          className="mb-0.5 rounded-xl p-2 text-ink-300"
+          className="mb-0.5 cursor-not-allowed rounded-xl p-2 text-ink-300 opacity-60"
         >
           <ImageIcon className="h-5 w-5" />
         </button>

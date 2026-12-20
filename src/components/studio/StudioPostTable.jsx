@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import StudioDialog from "@/components/studio/StudioDialog";
 import StudioPanelState from "@/components/studio/StudioPanelState";
 import StudioStatusBadge from "@/components/studio/StudioStatusBadge";
@@ -23,6 +24,7 @@ const FILTERS = [
     id: "review",
     label: "In Review",
     matches: (post) =>
+      post.status === "pending" ||
       ["submitted", "under_review"].includes(post.application?.status),
   },
   {
@@ -46,6 +48,7 @@ const filterButtonClass = (active) =>
 
 const postStatusKey = (post) => {
   if (post.status === "published") return "published";
+  if (post.status === "pending") return "pending";
 
   const applicationStatus = post.application?.status;
 
@@ -301,14 +304,24 @@ const StudioPostTable = ({
                   </td>
 
                   <td className="px-4 py-3.5 text-right">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSelectedId(post._id)}
-                    >
-                      Inspect
-                    </Button>
+                    <div className="inline-flex items-center gap-2">
+                      {post.status !== "published" ? (
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/m/studio/new?postId=${post._id}`}>
+                            Edit
+                          </Link>
+                        </Button>
+                      ) : null}
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedId(post._id)}
+                      >
+                        Inspect
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

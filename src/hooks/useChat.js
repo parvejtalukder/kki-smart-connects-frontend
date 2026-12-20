@@ -4,6 +4,7 @@ import useAuth from "@/hooks/useAuth";
 import useChatSocket from "@/hooks/useChatSocket";
 import apiFetch from "@/utils/apiFetch";
 import { getId, getPreview } from "@/utils/chatHelpers";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 
@@ -43,6 +44,7 @@ const useChat = () => {
     const { loading, user } = useAuth();
     const dbUser = user?.dbUser;
     const socket = useChatSocket();
+    const searchParams = useSearchParams();
     const [showLanguagePopup, setShowLanguagePopup] = useState(false);
     const [activeTab, setActiveTab] = useState("conversations");
     const [conversations, setConversations] = useState([]);
@@ -276,6 +278,47 @@ const useChat = () => {
         },
         []
     );
+
+    const targetOpenedRef = useRef(false);
+
+    useEffect(() => {
+        if (loading || !user || targetOpenedRef.current) return;
+
+        const targetedUserId = searchParams.get("user");
+        if (!targetedUserId) return;
+
+        targetOpenedRef.current = true;
+
+        let cancelled = false;
+
+        const run = async () => {
+            try {
+                const data = await apiFetch("/messages/users");
+                if (cancelled) return;
+
+                const match = (data.users ?? []).find(
+                    (person) => getId(person) === targetedUserId
+                );
+
+                openChat(
+                    match || {
+                        _id: targetedUserId,
+                        displayName: "KKI Member",
+                    }
+                );
+            } catch (err) {
+                if (!cancelled) {
+                    setError(err.message || "Could not open the conversation.");
+                }
+            }
+        };
+
+        run();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [loading, user, searchParams, openChat]);
 
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: "smooth" });

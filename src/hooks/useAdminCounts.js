@@ -26,6 +26,7 @@ const useAdminCounts = () => {
           unverifiedAuthors,
           publishedPosts,
           draftPosts,
+          pendingPosts,
         ] = await Promise.all([
           apiFetch(countUrl("/admin/applications")),
           apiFetch(countUrl("/admin/applications", { status: "submitted" })),
@@ -36,6 +37,7 @@ const useAdminCounts = () => {
           apiFetch(countUrl("/admin/authors", { verified: "false" })),
           apiFetch(countUrl("/admin/posts", { status: "published" })),
           apiFetch(countUrl("/admin/posts", { status: "draft" })),
+          apiFetch(countUrl("/admin/posts", { status: "pending" })),
         ]);
 
         if (cancelled) return;
@@ -53,6 +55,7 @@ const useAdminCounts = () => {
             unverifiedAuthors: unverifiedAuthors?.pagination?.total ?? 0,
             publishedPosts: publishedPosts?.pagination?.total ?? 0,
             draftPosts: draftPosts?.pagination?.total ?? 0,
+            pendingPosts: pendingPosts?.pagination?.total ?? 0,
           },
         });
       } catch (requestError) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { getInitials } from "@/utils/chatHelpers";
-import { ArrowLeft, MoreHorizontal } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
 const ChatHeader = ({ person, onBack }) => {
@@ -39,14 +39,6 @@ const ChatHeader = ({ person, onBack }) => {
           KKI community member
         </p>
       </div>
-
-      <button
-        type="button"
-        aria-label="More options"
-        className="rounded-lg p-2 text-ink-500 hover:bg-paper-100"
-      >
-        <MoreHorizontal className="h-5 w-5" />
-      </button>
     </header>
   );
 };

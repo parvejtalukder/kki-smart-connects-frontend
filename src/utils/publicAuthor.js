@@ -69,10 +69,24 @@ export const authorPath = (author) => {
   return identifier ? `/m/author/${encodeURIComponent(String(identifier))}` : "/m/authors";
 };
 
+export const categorySegmentOf = (value) => {
+  const category =
+    typeof value === "string"
+      ? value.trim().toLowerCase().replace(/\s+/g, "-")
+      : "";
+
+  return /^[a-z0-9-]{1,60}$/.test(category) ? category : "";
+};
+
 export const articlePath = (article) => {
   const identifier = article?.slug || article?._id;
+  const category = categorySegmentOf(article?.category);
 
-  return identifier ? `/m/article/${encodeURIComponent(String(identifier))}` : "/m";
+  if (!identifier) return "/m";
+
+  return category
+    ? `/m/${category}/${encodeURIComponent(String(identifier))}`
+    : `/m/article/${encodeURIComponent(String(identifier))}`;
 };
 
 export const authorPagePath = (identifier, page) => {

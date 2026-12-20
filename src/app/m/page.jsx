@@ -5,10 +5,13 @@ import MagazineFeed, {
 import { getPublishedPosts } from "@/utils/publicApi";
 import { parsePageNumber, readSearchValue } from "@/utils/publicAuthor";
 
+const FEED_PAGE_SIZE = 6;
+
 export const metadata = {
   title: "KKI Magazine | KKI Smart Connects",
   description:
     "Poems, articles, stories, and essays published by verified Kavya Kishor International authors.",
+  alternates: { canonical: "/m" },
 };
 
 const readCategoryValue = (value) => {
@@ -19,7 +22,15 @@ const readCategoryValue = (value) => {
 
 const loadFeed = async ({ q, category, page }) => {
   try {
-    return { data: await getPublishedPosts({ q, category, page }), error: "" };
+    return {
+      data: await getPublishedPosts({
+        q,
+        category,
+        page,
+        limit: FEED_PAGE_SIZE,
+      }),
+      error: "",
+    };
   } catch (feedError) {
     return {
       data: null,

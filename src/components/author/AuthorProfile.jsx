@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Link2 } from "lucide-react";
+import MessageAuthorButton from "@/components/author/MessageAuthorButton";
 import PublicPagination from "@/components/author/PublicPagination";
 import PublishedWork from "@/components/author/PublishedWork";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,6 +12,10 @@ import {
 
 const AuthorProfile = ({ author, posts, pagination, counts, identifier }) => {
   const publishedCount = counts?.publishedPosts ?? pagination?.total ?? posts.length;
+
+  const socialLinks = Object.entries(author?.socialLinks ?? {}).filter(
+    ([, href]) => typeof href === "string" && href.trim()
+  );
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
@@ -24,6 +29,10 @@ const AuthorProfile = ({ author, posts, pagination, counts, identifier }) => {
 
       <header className="mt-4 rounded-3xl border border-paper-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="sm:order-2 sm:ml-auto shrink-0">
+            <MessageAuthorButton authorId={identifier} />
+          </div>
+
           <Avatar className="size-20 shrink-0 border-4 border-white shadow-sm sm:size-24">
             <AvatarImage
               src={author.photoURL || undefined}
@@ -67,6 +76,25 @@ const AuthorProfile = ({ author, posts, pagination, counts, identifier }) => {
               <p className="mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-ink-500">
                 {author.bio}
               </p>
+            ) : null}
+
+            {socialLinks.length > 0 ? (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {socialLinks.map(([platform, href]) => (
+                  <a
+                    key={platform}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-paper-200 px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-brand-300 hover:bg-brand-50"
+                  >
+                    <Link2 className="size-3.5 shrink-0 text-brand-600" />
+                    <span className="truncate">
+                      {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                    </span>
+                  </a>
+                ))}
+              </div>
             ) : null}
           </div>
         </div>

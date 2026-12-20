@@ -19,7 +19,6 @@ import {
 import toast from "react-hot-toast";
 import useAdminResource from "@/hooks/useAdminResource";
 import useAuth from "@/hooks/useAuth";
-import { initialsOf } from "@/utils/admin";
 
 const NAV_ITEMS = [
   { id: "overview", href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -139,9 +138,9 @@ const AdminShell = ({ children }) => {
 
   const accountSummary = (
     <div className="flex items-center gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">
+      {/* <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">
         {initialsOf(adminName)}
-      </span>
+      </span> */}
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink-700">
@@ -208,9 +207,9 @@ const AdminShell = ({ children }) => {
           </Link>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 lg:px-8">
           {children}
-        </main>
+        </div>
       </div>
 
       {navOpen ? (

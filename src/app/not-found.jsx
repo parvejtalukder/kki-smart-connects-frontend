@@ -5,7 +5,7 @@ import { ArrowLeft, Home, Search } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-paper px-6">
+    <div className="flex min-h-[60vh] items-center justify-center bg-paper px-6">
       <div className="mx-auto w-full max-w-2xl text-center">
         <div className="mb-6">
           <p className="text-8xl font-black tracking-tight text-brand-500 sm:text-9xl">404</p>
@@ -14,11 +14,11 @@ export default function NotFound() {
         <p className="mx-auto mt-4 max-w-lg text-base leading-7 text-ink-500 sm:text-lg">The page you are looking for does not exist or may have been moved. Let&apos;s get you back to KKI Smart Connects.</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/" className="inline-flex items-center gap-2 rounded-xl bg-royal-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-royal-700"><Home className="h-4 w-4" />Go to Home</Link>
-          <Link href="/chat/" className="inline-flex items-center gap-2 rounded-xl border border-paper-200 bg-white px-6 py-3 text-sm font-semibold text-ink-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-royal-700"> <Search className="h-4 w-4" />Smart Connects</Link>
+          <Link href="/chat" className="inline-flex items-center gap-2 rounded-xl border border-paper-200 bg-white px-6 py-3 text-sm font-semibold text-ink-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-royal-700"> <Search className="h-4 w-4" />Smart Connects</Link>
         </div>
         <button onClick={() => window.history.back()} className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-ink-500 transition hover:text-brand-600"> <ArrowLeft className="h-4 w-4" />Go back</button>
         <p className="mt-12 text-xs font-medium tracking-wide text-ink-300">KKI Smart Connects</p>
       </div>
-    </main>
+    </div>
   );
 }

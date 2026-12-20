@@ -44,8 +44,8 @@ export const getPublicAuthor = (identifier, page) =>
 export const getPublicAuthors = ({ q, page } = {}) =>
   fetchPublicJson(`/authors${buildQuery({ q, page })}`);
 
-export const getPublishedPosts = ({ q, category, page } = {}) =>
-  fetchPublicJson(`/posts${buildQuery({ q, category, page })}`);
+export const getPublishedPosts = ({ q, category, page, limit } = {}) =>
+  fetchPublicJson(`/posts${buildQuery({ q, category, page, limit })}`);
 
 export const getPublicArticle = (identifier) =>
   fetchPublicJson(`/articles/${encodeURIComponent(identifier)}`);

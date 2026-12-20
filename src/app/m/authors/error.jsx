@@ -2,8 +2,8 @@
 
 import AuthorErrorState from "@/components/author/AuthorErrorState";
 
-const AuthorsError = ({ retry }) => {
-  return <AuthorErrorState retry={retry} />;
+const AuthorsError = ({ reset }) => {
+  return <AuthorErrorState reset={reset} />;
 };
 
 export default AuthorsError;

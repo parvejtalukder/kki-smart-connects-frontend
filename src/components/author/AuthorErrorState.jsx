@@ -4,7 +4,7 @@ import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const AuthorErrorState = ({ retry }) => (
+const AuthorErrorState = ({ reset }) => (
   <div className="mx-auto flex min-h-[60vh] max-w-xl items-center px-4 py-10">
     <div className="w-full rounded-3xl border border-paper-200 bg-white p-6 text-center shadow-sm sm:p-8">
       <RefreshCw className="mx-auto h-10 w-10 text-ink-300" />
@@ -19,7 +19,7 @@ const AuthorErrorState = ({ retry }) => (
       </p>
 
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <Button type="button" size="sm" onClick={() => retry()}>
+        <Button type="button" size="sm" onClick={() => reset()}>
           Try again
         </Button>
 

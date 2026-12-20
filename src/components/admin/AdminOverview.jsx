@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, Eye, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, RefreshCw } from "lucide-react";
 import AdminListState from "@/components/admin/AdminListState";
 import AdminStatusBadge from "@/components/admin/AdminStatusBadge";
 import { Button } from "@/components/ui/button";
@@ -153,6 +153,7 @@ const AdminOverview = () => {
   const data = counts.counts;
   const publishedPosts = data?.publishedPosts ?? 0;
   const draftPosts = data?.draftPosts ?? 0;
+  const pendingPosts = data?.pendingPosts ?? 0;
   const submittedApplications = data?.submitted ?? 0;
   const underReviewApplications = data?.underReview ?? 0;
   const verifiedAuthors = data?.verifiedAuthors ?? 0;
@@ -162,9 +163,9 @@ const AdminOverview = () => {
   const kpis = [
     {
       label: "Total Publications",
-      value: publishedPosts + draftPosts,
+      value: publishedPosts + draftPosts + pendingPosts,
       valueClass: "text-ink",
-      detail: `${formatCount(publishedPosts)} published · ${formatCount(draftPosts)} drafts`,
+      detail: `${formatCount(publishedPosts)} published · ${formatCount(draftPosts)} drafts · ${formatCount(pendingPosts)} pending`,
       detailClass: "text-emerald-700",
       loading: counts.loading,
     },
@@ -400,14 +401,7 @@ const AdminOverview = () => {
                             <Button asChild size="sm">
                               <Link href="/admin/applications">
                                 <Check className="size-3.5" />
-                                Approve
-                              </Link>
-                            </Button>
-
-                            <Button asChild variant="outline" size="sm">
-                              <Link href="/admin/applications">
-                                <Eye className="size-3.5" />
-                                Read
+                                Review
                               </Link>
                             </Button>
                           </div>

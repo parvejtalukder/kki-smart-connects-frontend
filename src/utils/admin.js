@@ -20,6 +20,7 @@ export const CATEGORY_OPTIONS = [
 export const POST_STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
   { value: "draft", label: "Draft" },
+  { value: "pending", label: "Pending Review" },
   { value: "published", label: "Published" },
 ];
 
@@ -35,6 +36,7 @@ export const STATUS_LABELS = {
   approved: "Approved",
   rejected: "Rejected",
   draft: "Draft",
+  pending: "Pending Review",
   published: "Published",
 };
 
@@ -44,6 +46,7 @@ export const STATUS_TONES = {
   approved: "bg-royal-50 text-royal-700 ring-royal-200",
   rejected: "bg-red-50 text-red-700 ring-red-200",
   draft: "bg-paper-100 text-ink-500 ring-paper-200",
+  pending: "bg-brand-50 text-brand-800 ring-brand-200",
   published: "bg-emerald-50 text-emerald-700 ring-emerald-200",
 };
 
