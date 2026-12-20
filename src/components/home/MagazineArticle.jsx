@@ -1,309 +1,334 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, RefreshCw, Tag } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  RefreshCw,
+} from "lucide-react";
 import ArticleShare from "@/components/home/ArticleShare";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   articlePath,
   authorPath,
-  formatPublicDate,
+  featuredImageOf,
   initialsOf,
+  previewOf,
 } from "@/utils/publicAuthor";
 
-const categoryHref = (category) =>
-  category ? `/m?category=${encodeURIComponent(category)}` : "/m";
+const READ_WORDS_PER_MINUTE = 200;
+const PROSE_CATEGORIES = ["Essay", "Article", "Story"];
 
-const SidebarBlock = ({ title, children }) => (
-  <section className="rounded-2xl border border-paper-200 bg-white p-4 shadow-sm">
-    <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">
-      {title}
-    </h2>
+const primaryButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-sm bg-light-primary px-4 py-2 font-label text-sm font-medium text-on-light-primary transition-colors hover:bg-light-primary-container";
 
-    <div className="mt-3">{children}</div>
-  </section>
-);
+const outlineButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-sm border border-border-hairline bg-light-surface px-4 py-2 font-label text-sm font-medium text-light-on-surface transition-colors hover:border-light-primary hover:text-light-primary";
 
-const ArticleSearch = () => (
-  <form action="/m" method="get" role="search" className="flex gap-2">
-    <label className="relative flex-1">
-      <span className="sr-only">Search published works</span>
-      <input
-        type="search"
-        name="q"
-        placeholder="Search the magazine"
-        className="h-10 w-full rounded-xl border border-paper-200 bg-white px-3 text-sm text-ink outline-none transition placeholder:text-ink-300 focus:border-royal-400 focus:ring-2 focus:ring-royal-100"
-      />
-    </label>
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
 
-    <Button type="submit" size="sm" className="h-10">
-      Go
-    </Button>
-  </form>
-);
+const formatArticleDate = (value) => {
+  if (!value) return "Not available";
 
-const MiniPostList = ({ posts, emptyLabel }) => {
-  if (!posts.length) {
-    return <p className="text-xs leading-5 text-ink-300">{emptyLabel}</p>;
-  }
+  const date = new Date(value);
 
-  return (
-    <ul className="space-y-1">
-      {posts.map((post) => (
-        <li key={post._id}>
-          <Link
-            href={articlePath(post)}
-            className="group block rounded-xl px-2 py-2 transition hover:bg-paper-50"
-          >
-            <p className="text-xs font-semibold leading-5 text-ink-700 transition group-hover:text-royal-700">
-              {post.title}
-            </p>
-
-            <p className="mt-0.5 text-[11px] text-ink-300">
-              {post.category} · {formatPublicDate(post.publishedAt)}
-            </p>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+  return Number.isNaN(date.getTime()) ? "Not available" : dateFormatter.format(date);
 };
 
-const CategorySidebar = ({ categories, activeCategory }) => {
-  if (!categories.length) {
-    return <p className="text-xs leading-5 text-ink-300">No categories yet.</p>;
+const readTimeOf = (wordCount) =>
+  Math.max(1, Math.ceil((Number(wordCount) || 0) / READ_WORDS_PER_MINUTE));
+
+const splitParagraphs = (content) =>
+  String(content ?? "")
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+const AuthorAvatar = ({ author, className = "size-11" }) => (
+  <Avatar className={`${className} shrink-0 border border-border-hairline`}>
+    <AvatarImage
+      src={author?.photoURL || undefined}
+      alt={author?.publicName || "Author"}
+    />
+    <AvatarFallback className="bg-paper-warm font-headline text-lg font-semibold text-light-primary">
+      {initialsOf(author?.publicName)}
+    </AvatarFallback>
+  </Avatar>
+);
+
+const HairlineDivider = () => (
+  <div className="flex items-center gap-3" aria-hidden="true">
+    <span className="h-px flex-1 bg-border-hairline" />
+    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-light-on-surface-variant">
+      KKI Magazine
+    </span>
+    <span className="h-px flex-1 bg-border-hairline" />
+  </div>
+);
+
+const ProseBody = ({ content, category }) => {
+  const text = String(content ?? "").replace(/\r\n/g, "\n");
+
+  if (!text.trim()) {
+    return (
+      <p className="font-prose text-lg leading-8 text-light-on-surface-variant">
+        No article content is available.
+      </p>
+    );
   }
 
+  if (category === "Poem") {
+    return (
+      <div className="whitespace-pre-wrap break-words font-prose text-xl italic leading-[34px] text-light-on-surface">
+        {text}
+      </div>
+    );
+  }
+
+  const paragraphs = splitParagraphs(text);
+  const useDropCap = PROSE_CATEGORIES.includes(category);
+
   return (
-    <ul className="space-y-1">
-      {categories.map((item) => {
-        const active = item.category === activeCategory;
+    <div className="flex flex-col gap-6 font-prose text-xl leading-8 text-light-on-surface">
+      {paragraphs.map((paragraph, index) => {
+        const canDropCap =
+          useDropCap &&
+          index === 0 &&
+          /^[A-Za-z\u0980-\u09FF]/.test(paragraph);
+
+        if (canDropCap) {
+          return (
+            <p key={index} className="whitespace-pre-wrap text-pretty">
+              <span className="float-left pr-2.5 pt-1 font-display text-[54px] leading-[0.82] text-light-primary">
+                {paragraph.charAt(0)}
+              </span>
+              {paragraph.slice(1)}
+            </p>
+          );
+        }
 
         return (
-          <li key={item.category}>
-            <Link
-              href={categoryHref(item.category)}
-              aria-current={active ? "page" : undefined}
-              className={`flex items-center justify-between rounded-xl px-2 py-1.5 text-xs font-semibold transition ${
-                active
-                  ? "bg-brand-100 text-brand-900"
-                  : "text-ink-700 hover:bg-paper-50"
-              }`}
-            >
-              {item.category}
-              <span className={active ? "text-brand-700" : "text-ink-300"}>
-                {item.count ?? 0}
-              </span>
-            </Link>
-          </li>
+          <p key={index} className="whitespace-pre-wrap text-pretty">
+            {paragraph}
+          </p>
         );
       })}
-    </ul>
+    </div>
   );
 };
 
 const RelatedCard = ({ post }) => (
-  <article className="flex h-full flex-col rounded-2xl border border-paper-200 bg-white p-5 shadow-sm transition hover:border-brand-200 hover:shadow-md">
-    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">
-      {post.category}
-    </p>
-
-    <h3 className="mt-2 text-base font-bold leading-snug text-ink">
-      <Link href={articlePath(post)} className="transition hover:text-royal-700">
-        {post.title}
-      </Link>
-    </h3>
-
-    <p className="mt-1 text-xs text-ink-300">
-      {formatPublicDate(post.publishedAt)} · {post.wordCount ?? 0} words
-    </p>
-
-    <p className="mt-3 line-clamp-4 flex-1 whitespace-pre-wrap break-words text-sm leading-6 text-ink-700">
-      {post.excerpt}
-    </p>
-
+  <article className="group flex h-full flex-col overflow-hidden rounded-md border border-border-hairline bg-light-surface transition-colors hover:border-light-primary">
     <Link
-      href={authorPath(post.author)}
-      className="mt-4 text-xs font-semibold text-royal-700 transition hover:underline"
+      href={articlePath(post)}
+      className="block aspect-[16/10] w-full overflow-hidden border-b border-border-hairline bg-paper-warm p-4"
     >
-      {post.author?.publicName || "KKI author"}
+      <div className="flex h-full flex-col justify-between">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-light-on-surface-variant">
+          {post.category}
+        </span>
+
+        <p className="line-clamp-2 break-words font-headline text-lg leading-7 font-semibold text-light-primary">
+          {post.theme || post.title}
+        </p>
+      </div>
     </Link>
-  </article>
-);
 
-const ArticleHero = ({ article }) => (
-  <div className="mt-6 overflow-hidden rounded-3xl border border-paper-200 bg-linear-to-br from-royal-700 via-peri-600 to-brand-600 shadow-sm">
-    <div className="flex min-h-[150px] flex-col justify-end gap-1 p-6 text-white sm:min-h-[220px] sm:p-9">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/75">
-        KKI Magazine
-      </p>
+    <div className="flex flex-1 flex-col gap-2 p-5">
+      <span className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-light-primary">
+        {post.category}
+      </span>
 
-      <p className="text-xl font-black tracking-tight sm:text-2xl">
-        {article.category}
-      </p>
+      <h3 className="font-headline text-lg leading-7 font-semibold text-light-on-surface">
+        <Link
+          href={articlePath(post)}
+          className="line-clamp-2 transition-colors group-hover:text-light-primary"
+        >
+          {post.title}
+        </Link>
+      </h3>
 
-      {article.theme ? (
-        <p className="text-xs text-white/80">{article.theme}</p>
-      ) : null}
+      <span className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 font-body text-xs text-light-on-surface-variant">
+        <Link
+          href={authorPath(post.author)}
+          className="font-label text-[11px] font-semibold text-light-on-surface hover:text-light-primary"
+        >
+          {post.author?.publicName || "KKI author"}
+        </Link>
+        <span aria-hidden="true">·</span>
+        <span className="font-mono text-[11px] tabular-nums">
+          {readTimeOf(post.wordCount)} min read
+        </span>
+      </span>
     </div>
-  </div>
+  </article>
 );
 
 export const ArticleErrorState = ({ message, retryHref }) => (
   <div className="mx-auto flex min-h-[60vh] max-w-xl items-center px-4 py-10">
-    <div className="w-full rounded-3xl border border-paper-200 bg-white p-6 text-center shadow-sm sm:p-8">
-      <RefreshCw className="mx-auto h-10 w-10 text-ink-300" />
+    <div className="w-full rounded-md border border-border-hairline bg-light-surface p-6 text-center sm:p-8">
+      <RefreshCw className="mx-auto size-8 text-light-on-surface-variant" />
 
-      <h1 className="mt-4 text-xl font-bold text-ink">
+      <h1 className="mt-4 font-headline text-xl font-semibold text-light-on-surface">
         This article could not be loaded
       </h1>
 
-      <p className="mt-2 text-sm leading-6 text-ink-500">{message}</p>
+      <p className="mt-2 font-body text-sm leading-6 text-light-on-surface-variant">
+        {message}
+      </p>
 
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <Button asChild size="sm">
-          <Link href={retryHref}>Try again</Link>
-        </Button>
+        <Link href={retryHref} className={primaryButtonClass}>
+          Try again
+        </Link>
 
-        <Button asChild variant="outline" size="sm">
-          <Link href="/m">Back to the magazine</Link>
-        </Button>
+        <Link href="/m" className={outlineButtonClass}>
+          <ArrowLeft className="size-4" />
+          Back to the magazine
+        </Link>
       </div>
     </div>
   </div>
 );
 
+const MagazineArticle = ({ article, related = [], recent = [] }) => {
+  const cover = featuredImageOf(article.featuredImage);
+  const subtitle = article.excerpt?.trim() || "";
+  const relatedPosts = (related.length ? related : recent).slice(0, 3);
+  const author = article.author;
+  const authorBio = author?.bio?.trim() || "No biography available yet.";
 
-const MagazineArticle = ({
-  article,
-  related = [],
-  recent = [],
-  categories = [],
-}) => (
-  <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-    <Link
-      href="/m"
-      className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 transition hover:text-royal-700"
-    >
-      <ArrowLeft className="size-3.5" />
-      Back to the magazine
-    </Link>
+  return (
+    <div className="bg-light-background text-light-on-background">
+      <article className="mx-auto flex w-full max-w-[720px] flex-col gap-8 px-4 py-10 sm:px-6 sm:py-12">
+        <header className="flex flex-col gap-4 border-b border-border-hairline pb-6 sm:pb-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center rounded-full bg-light-primary-tint px-2.5 py-0.5 font-label text-[11px] font-semibold uppercase tracking-[0.08em] text-on-light-primary-tint">
+              {article.category}
+            </span>
 
-    <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <article className="min-w-0">
-        <header>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-600">
-            {article.category}
-          </p>
+            {article.theme ? (
+              <span className="font-body text-xs text-light-on-surface-variant">
+                {article.theme}
+              </span>
+            ) : null}
+          </div>
 
-          <h1 className="mt-2 text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">
+          <h1 className="text-balance font-display text-3xl leading-[38px] font-semibold tracking-[-0.02em] text-light-on-surface sm:text-4xl sm:leading-[44px] md:text-[48px] md:leading-[54px]">
             {article.title}
           </h1>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-paper-100 py-3">
-            <Link
-              href={authorPath(article.author)}
-              className="flex items-center gap-2 transition hover:text-royal-700"
-            >
-              <span className="flex size-9 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
-                {initialsOf(article.author?.publicName)}
-              </span>
+          {subtitle ? (
+            <p className="text-pretty font-prose text-lg leading-[32px] text-light-on-surface-variant sm:text-xl">
+              {previewOf(subtitle, 240)}
+            </p>
+          ) : null}
 
-              <span className="text-xs font-semibold text-ink-700">
-                {article.author?.publicName || "KKI author"}
-              </span>
-
-              <BadgeCheck className="size-3.5 text-emerald-600" />
-            </Link>
-
-            <span className="text-xs text-ink-300">
-              {formatPublicDate(article.publishedAt)}
-            </span>
-
-            <span className="text-xs text-ink-300">
-              {article.wordCount ?? 0} words
-            </span>
-
-            <span className="ml-auto">
-              <ArticleShare title={article.title} />
-            </span>
-          </div>
-        </header>
-
-        <ArticleHero article={article} />
-
-        <div className="mt-8 whitespace-pre-wrap break-words text-base leading-8 text-ink-700 sm:text-[17px] sm:leading-9">
-          {article.content}
-        </div>
-
-        {article.theme ? (
-          <p className="mt-8 flex flex-wrap items-center gap-2 border-t border-paper-100 pt-4 text-xs text-ink-500">
-            <Tag className="size-3.5 text-ink-300" />
-            Theme:
-            <span className="font-semibold text-ink-700">{article.theme}</span>
-          </p>
-        ) : null}
-
-        <footer className="mt-8 rounded-2xl border border-paper-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800">
-                {initialsOf(article.author?.publicName)}
-              </span>
+              <Link href={authorPath(author)} className="shrink-0">
+                <AuthorAvatar author={author} className="size-11" />
+              </Link>
 
-              <div>
-                <p className="text-sm font-bold text-ink">
-                  {article.author?.publicName || "KKI author"}
-                </p>
-                <p className="text-xs text-ink-300">Verified KKI author</p>
+              <div className="flex flex-col">
+                <Link
+                  href={authorPath(author)}
+                  className="font-label text-sm font-medium text-light-on-surface transition-colors hover:text-light-primary"
+                >
+                  {author?.publicName || "KKI author"}
+                </Link>
+
+                <span className="font-mono text-[11px] tabular-nums text-light-on-surface-variant">
+                  {formatArticleDate(article.publishedAt)} ·{" "}
+                  {readTimeOf(article.wordCount)} min read
+                </span>
               </div>
             </div>
 
-            <Button asChild variant="outline" size="sm">
-              <Link href={authorPath(article.author)}>More from this author</Link>
-            </Button>
+            <ArticleShare title={article.title} />
           </div>
-        </footer>
+        </header>
+
+        {cover ? (
+          <figure className="flex flex-col gap-2">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-md border border-border-hairline bg-paper-warm">
+              <Image
+                src={cover.url}
+                alt={cover.alt || article.title}
+                fill
+                unoptimized
+                sizes="(max-width: 768px) 100vw, 720px"
+                className="object-cover"
+              />
+            </div>
+
+            {cover.caption ? (
+              <figcaption className="font-body text-xs leading-5 text-light-on-surface-variant">
+                {cover.caption}
+              </figcaption>
+            ) : null}
+          </figure>
+        ) : (
+          <HairlineDivider />
+        )}
+
+        <ProseBody content={article.content} category={article.category} />
+
+        <section
+          aria-label="About the Author"
+          className="mt-4 flex flex-col items-start justify-between gap-4 rounded-md border border-border-hairline bg-light-surface p-6 sm:flex-row sm:items-center"
+        >
+          <div className="flex items-start gap-4">
+            <AuthorAvatar author={author} className="size-16" />
+
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-headline text-[22px] leading-7 font-semibold text-light-on-surface">
+                  {author?.publicName || "KKI author"}
+                </h2>
+
+                <span className="inline-flex items-center gap-1 rounded-full bg-light-primary-tint px-2 py-0.5 font-label text-[11px] font-semibold text-on-light-primary-tint">
+                  <BadgeCheck className="size-3.5" />
+                  Verified Author
+                </span>
+              </div>
+
+              <p className="text-pretty font-body text-sm leading-6 text-light-on-surface-variant">
+                {authorBio}
+              </p>
+            </div>
+          </div>
+
+          <Link href={authorPath(author)} className={`${outlineButtonClass} shrink-0`}>
+            View Profile
+          </Link>
+        </section>
       </article>
 
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <SidebarBlock title="Search">
-          <ArticleSearch />
-        </SidebarBlock>
+      {relatedPosts.length ? (
+        <section
+          aria-label="Related Articles"
+          className="border-t border-border-hairline bg-light-surface-container-low py-12"
+        >
+          <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8">
+            <h2 className="font-headline text-2xl leading-8 font-semibold tracking-[-0.01em] text-light-on-surface">
+              Related Reads
+            </h2>
 
-        <SidebarBlock title="Categories">
-          <CategorySidebar
-            categories={categories}
-            activeCategory={article.category}
-          />
-        </SidebarBlock>
-
-        <SidebarBlock title="Recent publications">
-          <MiniPostList
-            posts={recent}
-            emptyLabel="No other publications yet."
-          />
-        </SidebarBlock>
-      </aside>
+            <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+              {relatedPosts.map((post) => (
+                <RelatedCard key={post._id} post={post} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
     </div>
-
-    {related.length ? (
-      <section className="mt-12">
-        <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-          Related publications
-        </h2>
-
-        <p className="mt-1 text-sm text-ink-500">
-          More {article.category} publications from verified authors.
-        </p>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((post) => (
-            <RelatedCard key={post._id} post={post} />
-          ))}
-        </div>
-      </section>
-    ) : null}
-  </div>
-);
+  );
+};
 
 export default MagazineArticle;
-

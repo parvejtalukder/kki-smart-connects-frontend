@@ -40,6 +40,29 @@ export const previewOf = (value, length = 240) => {
   return text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
 };
 
+export const featuredImageOf = (value) => {
+  if (!value) return null;
+
+  if (typeof value === "string") {
+    return { url: value, alt: "", caption: "" };
+  }
+
+  const url =
+    value.url ||
+    value.secureUrl ||
+    value.secure_url ||
+    value.src ||
+    "";
+
+  if (!url) return null;
+
+  return {
+    url,
+    alt: value.alt || "",
+    caption: value.caption || "",
+  };
+};
+
 export const authorPath = (author) => {
   const identifier = author?.slug || author?._id;
 

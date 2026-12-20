@@ -364,7 +364,7 @@ export default function Profile() {
                       className="h-9 bg-royal-600 px-3 text-white hover:bg-royal-700 sm:h-10 lg:px-4"
                     >
                       <FilePen className="size-4" />
-                      <span>Submit</span>
+                      <span>Studio</span>
                     </Button>
                   </div>
                 </div>

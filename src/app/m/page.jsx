@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import MagazineFeed, {
   MagazineFeedSkeleton,
 } from "@/components/home/MagazineFeed";
-import { getPublicAuthors, getPublishedPosts } from "@/utils/publicApi";
+import { getPublishedPosts } from "@/utils/publicApi";
 import { parsePageNumber, readSearchValue } from "@/utils/publicAuthor";
 
 export const metadata = {
@@ -30,36 +30,16 @@ const loadFeed = async ({ q, category, page }) => {
   }
 };
 
-const loadAuthors = async () => {
-  try {
-    const data = await getPublicAuthors({ page: 1 });
-
-    return data?.authors ?? [];
-  } catch {
-    return [];
-  }
-};
-
 async function MagazineContent({ searchParams }) {
   const query = await searchParams;
   const q = readSearchValue(query?.q);
   const category = readCategoryValue(query?.category);
   const requestedPage = parsePageNumber(query?.page);
 
-  const [first, authors] = await Promise.all([
-    loadFeed({ q, category, page: requestedPage }),
-    loadAuthors(),
-  ]);
+  const first = await loadFeed({ q, category, page: requestedPage });
 
   if (first.error) {
-    return (
-      <MagazineFeed
-        error={first.error}
-        q={q}
-        category={category}
-        authors={authors}
-      />
-    );
+    return <MagazineFeed error={first.error} q={q} category={category} />;
   }
 
   const totalPages = Math.max(first.data?.pagination?.totalPages ?? 0, 1);
@@ -69,21 +49,13 @@ async function MagazineContent({ searchParams }) {
       : first;
 
   if (result.error) {
-    return (
-      <MagazineFeed
-        error={result.error}
-        q={q}
-        category={category}
-        authors={authors}
-      />
-    );
+    return <MagazineFeed error={result.error} q={q} category={category} />;
   }
 
   return (
     <MagazineFeed
       posts={result.data?.posts ?? []}
       categories={result.data?.categories ?? []}
-      authors={authors}
       pagination={result.data?.pagination ?? null}
       q={q}
       category={category}

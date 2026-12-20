@@ -1,7 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 
 const StudioPanelState = ({ tone, title, message, action }) => (
-  <div className="rounded-2xl border border-dashed border-paper-200 bg-white px-5 py-10 text-center sm:px-8">
+  <div className="rounded-2xl border border-dashed border-paper-200 bg-white px-5 py-12 text-center sm:px-8">
     {tone === "loading" ? (
       <LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin text-brand-500" />
     ) : null}
