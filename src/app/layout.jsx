@@ -1,17 +1,26 @@
-import { Geist, Geist_Mono, Tiro_Bangla } from "next/font/google";
+import { Commissioner, Crimson_Pro, Spline_Sans_Mono, Tiro_Bangla } from "next/font/google";
 import "./globals.css";
 import HeadFootWrapper from "@/components/HeadFootWrapper";
 import AuthProvider from "@/context/auth/AuthProvider";
 import { Toaster } from "react-hot-toast";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const crimsonPro = Crimson_Pro({
+  variable: "--font-crimson-pro",
   subsets: ["latin"],
+  weight: ["400", "600"],
+  style: ["normal", "italic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const commissioner = Commissioner({
+  variable: "--font-commissioner",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const splineSansMono = Spline_Sans_Mono({
+  variable: "--font-spline-mono",
+  subsets: ["latin"],
+  weight: ["400"],
 });
 
 const tiroBangla = Tiro_Bangla({
@@ -29,9 +38,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="bn"
+      lang="en"
       data-theme="light"
-      className={`${geistSans.variable} ${geistMono.variable} ${tiroBangla.variable} h-full antialiased`}
+      className={`${crimsonPro.variable} ${commissioner.variable} ${splineSansMono.variable} ${tiroBangla.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>
